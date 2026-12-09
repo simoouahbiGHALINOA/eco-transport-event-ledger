@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Append-only transport movement and incident history with SQLite and SHA-256 integrity verification.">
+    <title>ECO Transport Event Ledger</title>
+    <style>
+      :root { color-scheme: light; --ink: #172a3a; --muted: #526579; --accent: #087e78; --paper: #f3f7f6; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+      header { padding: 4rem max(1.25rem, calc((100% - 980px) / 2)); background: #102f40; color: white; }
+      header p { max-width: 720px; color: #d3e6e9; font-size: 1.15rem; }
+      main { max-width: 980px; margin: 2rem auto; padding: 0 1.25rem 3rem; }
+      section { margin: 1rem 0; padding: 1.5rem; border: 1px solid #dce5e4; border-radius: 12px; background: white; }
+      h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
+      h2 { margin-top: 0; }
+      code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      pre { overflow-x: auto; padding: 1rem; border-radius: 8px; background: #102f40; color: #edf7f6; }
+      a { color: var(--accent); }
+      .tag { display: inline-block; margin: 1rem .4rem 0 0; padding: .25rem .7rem; border: 1px solid #78bdb5; border-radius: 99px; color: #e4fffa; }
+      footer { color: var(--muted); font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>ECO Transport Event Ledger</h1>
+      <p>A local, append-only record of vehicle movements and transport incidents. Every entry is validated, timestamp-normalized, and linked into a verifiable SHA-256 chain.</p>
+      <span class="tag">SQLite</span><span class="tag">Python 3.11+</span><span class="tag">Offline-first</span>
+    </header>
+    <main>
+      <section>
+        <h2>Transport-specific records</h2>
+        <p><strong>Movements</strong> capture a vehicle, origin, destination, and timezone-aware departure/optional arrival. <strong>Incidents</strong> capture the vehicle, occurrence time, category, description, and one of four validated severity levels.</p>
+      </section>
+      <section>
+        <h2>Start recording</h2>
+        <pre><code>from eco_transport_event_ledger import EcoTransportEventLedgerStore
+
+ledger = EcoTransportEventLedgerStore("transport-events.sqlite3")
+ledger.append_movement(
+    vehicle_id="bus-12",
+    origin="Central Depot",
+    destination="Harbor Terminal",
+    departed_at="2026-04-03T08:00:00+02:00",
+)
+assert ledger.verify()</code></pre>
+        <p>Install with <code>python -m pip install -e ".[dev]"</code>. Use the CLI to list or verify an existing database: <code>python -m eco_transport_event_ledger --database transport-events.sqlite3 verify</code>.</p>
+      </section>
+      <section>
+        <h2>Integrity by design</h2>
+        <p>SQLite rejects ordinary row updates and deletes. Each canonical JSON record includes its sequence and prior digest in its SHA-256 calculation; full verification checks the chain from the genesis entry.</p>
+        <p><a href="architecture.html">Read the architecture notes</a> · <a href="https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger">Source repository</a> · <a href="https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger/blob/main/README.md">README and tests</a></p>
+      </section>
+      <footer>Local ledger library, not live vehicle telemetry or dispatch software. Protect database files and keep independent backups.</footer>
+    </main>
+  </body>
+</html>
