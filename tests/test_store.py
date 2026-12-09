@@ -52,6 +52,14 @@ class StoreTests(unittest.TestCase):
                 departed_at="2026-04-03T08:00:00",
             )
         with self.assertRaises(LedgerValidationError):
+            self.store.append_movement(
+                vehicle_id="bus-12",
+                origin="Depot A",
+                destination="Stop 4",
+                departed_at="2026-04-03T06:00:00.500000Z",
+                arrived_at="2026-04-03T06:00:00Z",
+            )
+        with self.assertRaises(LedgerValidationError):
             self.store.append_incident(
                 incident_id="incident-1",
                 vehicle_id="bus-12",

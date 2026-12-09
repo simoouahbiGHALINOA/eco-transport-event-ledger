@@ -62,6 +62,10 @@ def _timestamp(event: dict[str, Any], field: str, *, optional: bool = False) -> 
     return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def _moment(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
 def _validate_event(event: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(event, dict):
         raise LedgerValidationError("event must be an object")
@@ -90,7 +94,7 @@ def _validate_event(event: dict[str, Any]) -> dict[str, Any]:
                 normalized[field] = _text(event, field)
         arrived_at = _timestamp(event, "arrived_at", optional=True)
         if arrived_at is not None:
-            if arrived_at < normalized["departed_at"]:
+            if _moment(arrived_at) < _moment(normalized["departed_at"]):
                 raise LedgerValidationError("arrived_at cannot precede departed_at")
             normalized["arrived_at"] = arrived_at
         return normalized
