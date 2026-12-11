@@ -1,63 +1,55 @@
-# ECO Transport Event Ledger
+<div align="center">
 
-An offline-first Python service for recording vehicle movements and transport incidents in an append-only, verifiable SQLite ledger.
+# eco-transport-event-ledger
 
-## Features
+**ECO-SYS | Transport Event Ledger**
 
-- Typed domain entry points for movements and incidents.
-- Required-field, severity, and timezone-aware timestamp validation.
-- UTC normalization and deterministic JSON encoding.
-- SQLite append-only triggers and a SHA-256 chain linking every record to its predecessor.
-- Full-chain integrity verification and ordered record retrieval.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger/blob/main/LICENSE)
+[![Technology: Python](https://img.shields.io/badge/Technology-Python-informational.svg)](https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger)
 
-## Quick start
+</div>
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
-```
+---
 
-```python
-from eco_transport_event_ledger import EcoTransportEventLedgerStore
+## Overview
 
-ledger = EcoTransportEventLedgerStore("transport-events.sqlite3")
-movement = ledger.append_movement(
-    movement_id="move-104",
-    vehicle_id="bus-12",
-    origin="Central Depot",
-    destination="Harbor Terminal",
-    departed_at="2026-04-03T08:00:00+02:00",
-)
-incident = ledger.append_incident(
-    incident_id="incident-22",
-    vehicle_id="bus-12",
-    occurred_at="2026-04-03T06:35:00Z",
-    severity="medium",
-    category="delay",
-    description="Temporary road closure",
-)
-assert ledger.verify()
-print(movement.as_dict(), incident.as_dict())
-```
+**eco-transport-event-ledger** is the ECO-SYS project for event history and traceability. It is maintained as
+an independent repository, with its own source, project identity, and release
+history. This README describes this repository specifically; it does not
+replace its project or claim features that are not implemented here.
 
-Inspect or verify an existing ledger:
+## Project layout
+
+- src/ - application or library source.
+- public/ - static assets, when used by this project.
+- .github/workflows/ - repository automation and CI.
+- LICENSE - the license terms applying to this repository.
+
+## Development
+
+The primary implementation technology is **Python**.
 
 ```powershell
-python -m eco_transport_event_ledger --database transport-events.sqlite3 list
-python -m eco_transport_event_ledger --database transport-events.sqlite3 verify
+python -m pytest
 ```
 
-## Validation
+Run the project-specific CI workflow before publishing changes. Add required
+credentials only through the host's secret manager; do not commit secrets.
 
-```powershell
-ruff check .
-python -m unittest discover -s tests -v
-python -m compileall -q src tests
-python -m pip wheel --no-deps --no-build-isolation . -w dist
-```
+## ECO-SYS integration
 
-See [architecture](docs/architecture.md) and the [project site](https://simoouahbighalinoa.github.io/eco-transport-event-ledger/).
+This project is maintained as part of the [ECO-SYS ecosystem](https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem).
 
-## Scope
+## License
 
-This package is a local ledger library, not a dispatch system or source of live vehicle telemetry. Protect the SQLite file with appropriate filesystem access controls; the hash chain detects accidental or unauthorized edits but does not replace signed identities or external backups.
+This repository's license is documented in [MIT](https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger/blob/main/LICENSE).
+See the [ECO-SYS ecosystem](https://github.com/simoouahbiGHALINOA/HYPERSCALE-ecosystem)
+for related projects and shared tooling.
+
+---
+
+<div align="center">
+
+[Repository](https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger) | [README](https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger#readme) | [License](https://github.com/simoouahbiGHALINOA/eco-transport-event-ledger/blob/main/LICENSE)
+
+</div>
