@@ -55,13 +55,13 @@ for related projects and shared tooling.
 </div>
 
 <!-- ECO-SYS PROFILE START -->
-## 🌿 Project and live website
+## 🚚 📦 📜 📒 🧰 🍯 🐢 Transport Event Ledger
 
-**Transport Event Ledger** - Append-only Python and SQLite ledger for validated transport movements and incidents.
+**About:** Append-only Python and SQLite ledger for validated transport movements and incidents.
 
 🔗 **Website:** [https://simoouahbighalinoa.github.io/eco-transport-event-ledger/](https://simoouahbighalinoa.github.io/eco-transport-event-ledger/)
 
-🌍 This repository is part of ECO-SYS. Developers, researchers, educators, and community members are invited to explore the project, share feedback, improve documentation, and propose practical changes through issues and pull requests.
+💻 **Contribute:** Developers, researchers, educators, and community members are invited to explore, share feedback, improve documentation, and propose practical changes through issues and pull requests.
 
 ✨ **Guiding values:** Open collaboration | clear documentation | reliable, useful software.
 <!-- ECO-SYS PROFILE END -->
