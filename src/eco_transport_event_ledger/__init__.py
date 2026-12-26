@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import sqlite3
-from typing import Any, Iterator
-
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 _GENESIS = "0" * 64
 _SEVERITIES = {"low", "medium", "high", "critical"}
@@ -54,16 +54,16 @@ def _timestamp(event: dict[str, Any], field: str, *, optional: bool = False) -> 
     if not isinstance(value, str):
         raise LedgerValidationError(f"{field} must be an ISO-8601 timestamp")
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value)
     except ValueError as error:
         raise LedgerValidationError(f"{field} must be an ISO-8601 timestamp") from error
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise LedgerValidationError(f"{field} must include a timezone")
-    return parsed.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return parsed.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 def _moment(value: str) -> datetime:
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value)
 
 
 def _validate_event(event: dict[str, Any]) -> dict[str, Any]:
@@ -158,7 +158,7 @@ class EcoTransportEventLedgerStore:
             ).fetchone()
             sequence = 1 if row is None else row[0] + 1
             previous = _GENESIS if row is None else row[1]
-            digest = hashlib.sha256(f"{sequence}:{previous}:{payload}".encode("utf-8")).hexdigest()
+            digest = hashlib.sha256(f"{sequence}:{previous}:{payload}".encode()).hexdigest()
             connection.execute(
                 "INSERT INTO events(sequence, payload, digest) VALUES (?, ?, ?)",
                 (sequence, payload, digest),
@@ -229,7 +229,7 @@ class EcoTransportEventLedgerStore:
                 allow_nan=False,
             )
             expected = hashlib.sha256(
-                f"{expected_sequence}:{previous}:{payload}".encode("utf-8")
+                f"{expected_sequence}:{previous}:{payload}".encode()
             ).hexdigest()
             if record.sequence != expected_sequence or record.digest != expected:
                 return False
