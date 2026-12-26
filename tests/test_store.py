@@ -1,13 +1,12 @@
-from contextlib import closing
 import sqlite3
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from eco_transport_event_ledger import (
     EcoTransportEventLedgerStore,
     LedgerValidationError,
 )
-
 
 DATABASE = Path(__file__).with_name(".transport-test.sqlite3")
 
@@ -79,9 +78,11 @@ class StoreTests(unittest.TestCase):
             category="delay",
             description="Short stop",
         )
-        with self.assertRaises(sqlite3.IntegrityError):
-            with closing(sqlite3.connect(DATABASE)) as connection:
-                connection.execute("DELETE FROM events")
+        with (
+            self.assertRaises(sqlite3.IntegrityError),
+            closing(sqlite3.connect(DATABASE)) as connection,
+        ):
+            connection.execute("DELETE FROM events")
 
     def test_verification_detects_payload_tampering(self) -> None:
         self.store.append_incident(
@@ -92,10 +93,9 @@ class StoreTests(unittest.TestCase):
             category="delay",
             description="Short stop",
         )
-        with closing(sqlite3.connect(DATABASE)) as connection:
-            with connection:
-                connection.execute("DROP TRIGGER events_no_update")
-                connection.execute("UPDATE events SET payload = '{}' WHERE sequence = 1")
+        with closing(sqlite3.connect(DATABASE)) as connection, connection:
+            connection.execute("DROP TRIGGER events_no_update")
+            connection.execute("UPDATE events SET payload = '{}' WHERE sequence = 1")
         self.assertFalse(self.store.verify())
 
 
